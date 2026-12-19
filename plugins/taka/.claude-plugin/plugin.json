@@ -1,0 +1,10 @@
+{
+  "name": "taka",
+  "author": { "name": "kkyosuke" },
+  "version": "1.0.1",
+  "description": "TAKA の本番ボードでタスクを引き受け、進捗と質問を共有します。",
+  "license": "MIT",
+  "repository": "https://github.com/kkyosuke/taka-plugin",
+  "homepage": "https://taka.kyosuke.dev/?view=plugins#plugins",
+  "privacyPolicyUrl": "https://taka.kyosuke.dev/privacy"
+}
