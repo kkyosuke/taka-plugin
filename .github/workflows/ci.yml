@@ -5,6 +5,12 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "main の検証済みバージョンにタグを付けて GitHub Releases で公開する"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,7 +21,11 @@ jobs:
     timeout-minutes: 8
     outputs:
       artifact: ${{ steps.bundle.outputs.artifact-id }}
+      version: ${{ steps.build.outputs.version }}
     steps:
+      - name: Require main for manual releases
+        if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref != 'refs/heads/main'
+        run: echo "::error::Select main to publish a release" && exit 1
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           fetch-depth: 0
@@ -34,7 +44,8 @@ jobs:
           node-version: 24.22.3
           package-manager-cache: false
       - run: node --test tests/*.test.mjs
-      - name: Build the plugin and marketplace archives
+      - name: Build Codex, marketplace and OpenAI submission archives
+        id: build
         run: |
           if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
             git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
@@ -43,14 +54,43 @@ jobs:
             node scripts/package.mjs
           fi
           (cd dist && sha256sum -c SHA256SUMS.txt)
-      - id: bundle
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+      - name: Check live MCP discovery, OAuth, domain challenge, demo and listing URLs
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+        run: node scripts/check-production.mjs "dist/taka-openai-$VERSION.zip"
+      - name: Upload the ready-to-submit ZIP without an outer archive
+        id: submission
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/taka-openai-${{ steps.build.outputs.version }}.zip
+          archive: false
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 14
+      - name: OpenAI submission checklist
+        env:
+          VERSION: ${{ steps.build.outputs.version }}
+          ZIP_URL: ${{ steps.submission.outputs.artifact-url }}
+        run: |
+          {
+            echo "## TAKA $VERSION の OpenAI 申請"
+            echo "[申請用 ZIP をダウンロード]($ZIP_URL) · [デモ](https://taka.kyosuke.dev/demo) · [申請手順](https://developers.openai.com/plugins/deploy/submission)"
+            echo
+            echo "1. 対象バージョンと開発者名を確認し、申請画面に taka-openai-$VERSION.zip をそのままアップロード。審査中の版は上書きしない。"
+            echo "2. ドメイン認証を確認し、審査専用ボードで OAuth に同意。Connect / Rescan でツールを確認。"
+            echo "3. 保存した下書きでテストケースを実行し、デモ、審査用アクセス、公開設定、宣誓を確認して提出。"
+            echo "4. OpenAI の承認後に Publish。GitHub Release の作成だけでは申請・公開されません。"
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Transfer the exact checked files to the release job
+        id: bundle
+        if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: archives-${{ github.run_attempt }}
           path: |
-            dist/taka-plugin-*.zip
-            dist/taka-marketplace-*.zip
+            dist/taka-plugin-${{ steps.build.outputs.version }}.zip
+            dist/taka-marketplace-${{ steps.build.outputs.version }}.zip
+            dist/taka-openai-${{ steps.build.outputs.version }}.zip
             dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 1
@@ -58,7 +98,13 @@ jobs:
 
   release:
     needs: verify
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') && needs.verify.outputs.artifact != ''
+    if: >-
+      needs.verify.outputs.artifact != '' &&
+      ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
+       (github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'))
+    concurrency:
+      group: plugin-release-${{ needs.verify.outputs.version }}
+      cancel-in-progress: false
     permissions:
       contents: write
     runs-on: ubuntu-24.04
@@ -71,11 +117,30 @@ jobs:
           merge-multiple: true
           path: dist
       - run: cd dist && sha256sum -c SHA256SUMS.txt
-      - name: Publish the verified archives
+      - name: Tag the checked main commit and publish the verified archives
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify.outputs.version }}
+        shell: bash
         run: |
-          version="${GITHUB_REF_NAME#v}"
-          gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
-            --title "TAKA $GITHUB_REF_NAME" --generate-notes \
-            "dist/taka-plugin-$version.zip" "dist/taka-marketplace-$version.zip" dist/SHA256SUMS.txt
+          tag="v$VERSION"
+          repo="repos/$GITHUB_REPOSITORY"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            [[ "$GITHUB_REF" == "refs/heads/main" && "$(gh api "$repo/commits/main" --jq .sha)" == "$GITHUB_SHA" ]] || {
+              echo "::error::main changed. Start a new release run."
+              exit 1
+            }
+            # A retry can reuse the exact tag left by a failed release. Never move a tag.
+            refs=$(gh api "$repo/git/matching-refs/tags/$tag" --jq '.[].ref')
+            if ! grep -Fxq "refs/tags/$tag" <<< "$refs"; then
+              gh api --method POST "$repo/git/refs" -f ref="refs/tags/$tag" -f sha="$GITHUB_SHA" --silent
+            fi
+          fi
+          [[ "$(gh api "$repo/commits/tags/$tag" --jq .sha)" == "$GITHUB_SHA" ]] || {
+            echo "::error::$tag does not point to the verified commit"
+            exit 1
+          }
+          gh release create "$tag" --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --title "TAKA $tag" --generate-notes \
+            "dist/taka-plugin-$VERSION.zip" "dist/taka-marketplace-$VERSION.zip" \
+            "dist/taka-openai-$VERSION.zip" dist/SHA256SUMS.txt >> "$GITHUB_STEP_SUMMARY"
