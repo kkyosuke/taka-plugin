@@ -67,11 +67,35 @@ claude plugin marketplace remove taka --scope user
 | --- | --- |
 | `taka-plugin-<version>.zip` | 単一の Codex プラグインを指定する画面。直下に `.codex-plugin/plugin.json` が入っています。 |
 | `taka-marketplace-<version>.zip` | Codex と Claude Code のマーケットプレイス。展開したルートで上の `marketplace add` の引数を `"$PWD"` に変更します。 |
-| `SHA256SUMS.txt` | 同じフォルダに両 ZIP を保存して `sha256sum -c SHA256SUMS.txt` で確認します。 |
+| `taka-openai-<version>.zip` | OpenAI の公開申請用。直下に `plugin.json` と `mcp.json` が入っています。 |
+| `SHA256SUMS.txt` | 同じフォルダに 3 種の ZIP を保存して `sha256sum -c SHA256SUMS.txt` で確認します。 |
 
 ## 開発とリリース
 
-このリポジトリでは [プラグイン](plugins/taka)、スキル、両マーケットプレイスを管理します。MCP サーバーと認証は TAKA 本体が提供します。ビルドや検査に TAKA 本体のチェックアウト、API キー、クラウドの認証情報は必要ありません。
+### GitHub Actions で申請用 ZIP を作る
+
+1. [プラグイン](plugins/taka) のスキルと掲載情報を更新します。新しい版では `.codex-plugin/plugin.json` と `.claude-plugin/plugin.json` の `version` を揃え、[申請用の設定](submission/openai.json) の変更点、英語の説明、審査ケース、デモを確認します。
+2. PR と `main` への push でテスト、認証情報の検査、3 種の ZIP 作成、チェックサム照合、本番の事前確認が走ります。手動で準備するには [Plugin CI and release](https://github.com/kkyosuke/taka-plugin/actions/workflows/ci.yml) で **Run workflow** を開き、公開のチェックを外したまま実行します。
+3. 成功した実行の **Summary** から `taka-openai-<version>.zip` をダウンロードします。14 日間保存され、展開や再圧縮は不要です。申請にはマージ済みの対象コミットの成果物を使います。
+
+申請用 ZIP には共通スキル、アイコン、公開用のマニフェスト、OAuth の動的クライアント登録（DCR）設定を収録します。CLI 用のスクリーンショットは除外します。事前確認は本番の MCP 認証要求、OAuth メタデータ、ドメイン確認用ファイル、[デモ](https://taka.kyosuke.dev/demo)と動画の先頭、サイト・規約・問い合わせページを匿名で読み取ります。クライアントの登録やボードの変更は行いません。
+
+### GitHub Releases に公開する
+
+**Run workflow** で `main` を選び、GitHub Releases での公開にチェックを付けます。検証した `main` の先頭に `v<version>` タグを作り、同じ ZIP 3 種と `SHA256SUMS.txt` を公開します。既存のタグは移動しません。実行中に `main` が更新された場合は新しい実行を開始してください。
+
+従来どおり、`main` に含まれるコミットに `v<version>` タグを付けて push しても公開できます。タグと両マニフェストのバージョンが一致する必要があります。リリースジョブだけが書き込み権限を使います。
+
+### OpenAI に審査を申請する
+
+GitHub での配布と OpenAI での公開は別の操作です。[OpenAI の申請手順](https://developers.openai.com/plugins/deploy/submission)に沿って開発者が次の操作を行います。
+
+1. 審査中の版を上書きせず、対象版の申請画面で開発者名を確認して申請用 ZIP をアップロードします。再アップロードするとテストケースが置き換わり、宣誓のやり直しが必要です。
+2. ドメインの認証状況を確認します。審査用ボードで OAuth に同意し、**Connect / Rescan** でツールを確認します。公開 URL の疎通だけでは、認証完了やトークンの更新は確認できません。
+3. 保存した下書きで正常系 5 件・対象外 3 件のケースを確認し、デモ、審査用アクセス、公開地域などを確認して宣誓・提出します。審査用のログイン情報は申請画面の専用欄だけに入力します。
+4. 承認後、申請画面で **Publish** を実行します。
+
+### ローカルで検証する
 
 Node.js 24 と `zip`、`unzip` を用意して、ルートで実行します。
 
@@ -80,4 +104,4 @@ node --test tests/*.test.mjs
 node scripts/package.mjs
 ```
 
-リリース時は両方の `plugin.json` のバージョンを揃え、CI 成功後に main にマージします。main に含まれる対象コミットへ `v<version>` タグを付けて push すると、再検証した ZIP とチェックサムを GitHub Releases に公開します。タグがなければリリースは作成されません。
+本番との照合には `node scripts/check-production.mjs dist/taka-openai-<version>.zip` の `<version>` を生成した版に置き換えて実行します。TAKA 本体のチェックアウトや API キーは不要です。
