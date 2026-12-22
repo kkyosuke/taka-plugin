@@ -9,6 +9,7 @@ const read = path => readFileSync(new URL(path, root), "utf8");
 const manifest = path => JSON.parse(read(path));
 const plugin = "plugins/taka/";
 const origin = "https://taka.kyosuke.dev";
+const support = "https://kyosuke.dev/about#contact";
 const repository = "https://github.com/kkyosuke/taka-plugin";
 
 test("両クライアントは本番 MCP だけを指定し、認証情報を埋め込まない", () => {
@@ -16,17 +17,29 @@ test("両クライアントは本番 MCP だけを指定し、認証情報を埋
   const claude = manifest(plugin + ".claude-plugin/plugin.json");
   for (const client of [codex, claude]) {
     assert.equal(client.name, "taka");
+    assert.equal(client.license, "MIT");
     assert.equal(client.repository, repository);
     assert.equal(client.homepage, origin + "/?view=plugins#plugins");
     assert.equal(client.hooks, undefined);
   }
   assert.equal(codex.interface.displayName, "TAKA");
+  assert.ok(codex.interface.displayName.length <= 30);
+  assert.ok(codex.interface.shortDescription.length <= 30);
+  assert.ok(codex.interface.longDescription.length <= 4000);
+  assert.ok(codex.interface.developerName.length <= 80);
+  assert.ok(codex.interface.defaultPrompt.length >= 1 && codex.interface.defaultPrompt.length <= 3);
+  for (const prompt of codex.interface.defaultPrompt) {
+    assert.ok(prompt.length <= 128 && !prompt.includes("\n") && !prompt.includes("@"));
+  }
   assert.equal(codex.interface.websiteURL, origin + "/");
   assert.equal(codex.interface.privacyPolicyURL, origin + "/privacy");
   assert.equal(codex.interface.termsOfServiceURL, origin + "/terms");
-  assert.equal(claude.license, "MIT");
+  assert.equal(codex.interface.supportURL, support);
   assert.ok(read(plugin + "README.md").includes(origin + "/mcp"));
+  assert.equal(claude.icon, "./assets/icon.png");
+  assert.equal(claude.supportUrl, support);
   assert.equal(claude.privacyPolicyUrl, origin + "/privacy");
+  assert.equal(claude.termsOfServiceUrl, origin + "/terms");
   assert.equal(claude.version, codex.version);
   assert.equal(codex.mcpServers, "./.mcp.json");
   assert.equal(claude.mcpServers, undefined); // Claude discovers .mcp.json.
@@ -35,12 +48,17 @@ test("両クライアントは本番 MCP だけを指定し、認証情報を埋
   });
 });
 
-test("ボードの巡回、引き受け、確認、承認を共通スキルで案内する", () => {
+test("ボードの巡回、引き受け、確認、承認、AIへの指示を共通スキルで案内する", () => {
   const codex = manifest(plugin + ".codex-plugin/plugin.json");
   assert.equal(codex.skills, "./skills/");
   const skill = read(plugin + "skills/taka/SKILL.md");
   assert.match(skill, /^---\nname: taka\n/);
   assert.ok(skill.includes(origin + "/mcp"));
+  assert.match(skill, /get_instructions/);
+  assert.match(skill, /agent_inbox\.instructions_version/);
+  assert.match(skill, /update_instructions/);
+  assert.match(skill, /list_instruction_history/);
+  assert.match(skill, /権限・担当・承認の条件を変更しない/);
   assert.match(skill, /ボードの巡回/);
   assert.match(skill, /assigned_only: true/);
   assert.match(skill, /個別の仕事/);
@@ -83,5 +101,12 @@ test("公開対象のフォルダと掲載画像に不足や想定外のファ�
   for (const image of [ui.logo, ...ui.screenshots]) {
     const png = readFileSync(new URL(plugin + image, root));
     assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+    assert.ok(png.length <= 5 * 1024 * 1024);
+    if (image === ui.logo) {
+      const width = png.readUInt32BE(16);
+      const height = png.readUInt32BE(20);
+      assert.equal(width, height);
+      assert.ok(width >= 48 && width <= 4096);
+    }
   }
 });
