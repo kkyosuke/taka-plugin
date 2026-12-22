@@ -65,7 +65,7 @@ claude plugin marketplace remove taka --scope user
 
 | ファイル | 用途 |
 | --- | --- |
-| `taka-plugin-<version>.zip` | 単一の Codex プラグインを指定する画面。直下に `.codex-plugin/plugin.json` が入っています。 |
+| `taka-plugin-<version>.zip` | 単一の Codex プラグインを指定する画面（OpenAI 公開申請用の OAuth DCR 定義を含む。秘密情報は含めない）。直下に `.codex-plugin/plugin.json` が入っています。 |
 | `taka-marketplace-<version>.zip` | Codex と Claude Code のマーケットプレイス。展開したルートで上の `marketplace add` の引数を `"$PWD"` に変更します。 |
 | `SHA256SUMS.txt` | 同じフォルダに両 ZIP を保存して `sha256sum -c SHA256SUMS.txt` で確認します。 |
 

@@ -17,17 +17,53 @@ const marketplace = [
   ...[...single, ".claude-plugin/plugin.json"].map(name => plugin + name),
 ];
 
+function openaiSubmissionMcp(raw) {
+  const config = JSON.parse(raw.toString("utf8"));
+  const server = config?.mcpServers?.taka;
+  if (!server || typeof server.url !== "string") throw Error("Missing taka MCP server url");
+  const serverUrl = new URL(server.url);
+  if (serverUrl.protocol !== "https:" || serverUrl.username || serverUrl.password || serverUrl.hash) {
+    throw Error("OpenAI submission MCP URL must be a clean HTTPS URL");
+  }
+  const origin = serverUrl.origin;
+  const submission = {
+    ...config,
+    mcpServers: {
+      ...config.mcpServers,
+      taka: {
+        ...server,
+        extensions: {
+          "com.openai": {
+            auth: {
+              type: "oauth",
+              authorizationUrl: `${origin}/oauth/authorize`,
+              tokenUrl: `${origin}/oauth/token`,
+              registrationUrl: `${origin}/oauth/register`,
+              authorizationServerBase: origin,
+              resource: serverUrl.href,
+              baseScopes: ["mcp"],
+              client: { mode: "dcr" },
+            },
+          },
+        },
+      },
+    },
+  };
+  return Buffer.from(JSON.stringify(submission, null, 2) + "\n", "utf8");
+}
+
 function archive(root, entries) {
   const cwd = mkdtempSync(join(tmpdir(), "taka-zip-"));
   try {
     const names = [];
-    for (const [name, source] of entries) {
+    for (const [name, source, transform] of entries) {
       const input = join(root, source);
       if (!lstatSync(input).isFile() || realpathSync(input) !== input)
         throw Error("Expected a regular file at " + source);
       const dest = join(cwd, name);
       mkdirSync(dirname(dest), { recursive: true });
-      writeFileSync(dest, readFileSync(input));
+      const content = readFileSync(input);
+      writeFileSync(dest, transform ? transform(content) : content);
       // Stable ZIP metadata across machines, regardless of checkout time and umask.
       chmodSync(dest, 0o644);
       utimesSync(dest, 946684800, 946684800);
@@ -48,8 +84,11 @@ export function build(root, output, tag) {
   if (tag !== undefined && tag !== "v" + version) throw Error("Tag must match both plugin versions");
 
   const license = ["LICENSE", "LICENSE"];
+  const singleEntries = single.map(name =>
+    name === ".mcp.json" ? [name, plugin + name, openaiSubmissionMcp] : [name, plugin + name],
+  );
   const bundles = [
-    ["taka-plugin-" + version + ".zip", [license, ...single.map(name => [name, plugin + name])]],
+    ["taka-plugin-" + version + ".zip", [license, ...singleEntries]],
     ["taka-marketplace-" + version + ".zip", [license, ...marketplace.map(name => [name, name])]],
   ];
   mkdirSync(output, { recursive: true });

@@ -40,7 +40,32 @@ test("単体 ZIP とマーケットプレイス ZIP を展開し、ファイル�
     for (const file of files) {
       const source = name === single && file !== "LICENSE" ? "plugins/taka/" + file : file;
       const extracted = execFileSync("unzip", ["-p", zip, file]);
-      assert.ok(extracted.equals(readFileSync(join(dir, source))), file);
+      if (name === single && file === ".mcp.json") {
+        assert.deepEqual(JSON.parse(extracted.toString("utf8")), {
+          mcpServers: {
+            taka: {
+              type: "http",
+              url: "https://taka.kyosuke.dev/mcp",
+              extensions: {
+                "com.openai": {
+                  auth: {
+                    type: "oauth",
+                    authorizationUrl: "https://taka.kyosuke.dev/oauth/authorize",
+                    tokenUrl: "https://taka.kyosuke.dev/oauth/token",
+                    registrationUrl: "https://taka.kyosuke.dev/oauth/register",
+                    authorizationServerBase: "https://taka.kyosuke.dev",
+                    resource: "https://taka.kyosuke.dev/mcp",
+                    baseScopes: ["mcp"],
+                    client: { mode: "dcr" },
+                  },
+                },
+              },
+            },
+          },
+        });
+      } else {
+        assert.ok(extracted.equals(readFileSync(join(dir, source))), file);
+      }
     }
     checksums.push(createHash("sha256").update(readFileSync(zip)).digest("hex") + "  " + name);
   }
@@ -55,6 +80,12 @@ test("タグやクライアント間のバージョンが一致しないと配�
   assert.throws(() => build(dir, output, tag + "-other"), /Tag/);
   writeFileSync(join(dir, "plugins/taka/.claude-plugin/plugin.json"), '{"version":"0.0.0-other"}');
   assert.throws(() => build(dir, output, tag), /version/);
+});
+
+test("HTTPS 以外の MCP URL は配布用 ZIP に含めない", t => {
+  const {dir, output} = fixture(t);
+  writeFileSync(join(dir, "plugins/taka/.mcp.json"), '{"mcpServers":{"taka":{"type":"http","url":"http://taka.kyosuke.dev/mcp"}}}');
+  assert.throws(() => build(dir, output, tag), /HTTPS/);
 });
 
 test("リポジトリ外を参照できるシンボリックリンクを格納しない", t => {
