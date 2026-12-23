@@ -62,6 +62,7 @@ test("OpenAI 申請に必要な公開メタデータと OAuth DCR 設定だけ�
   const listing = JSON.parse(readFileSync(join(dir, "submission/openai.json")));
   assert.equal(plugin.name, "taka");
   assert.equal(plugin.version, version);
+  assert.equal(plugin.homepage, "https://taka.kyosuke.dev/#plugins");
   assert.equal(plugin.$schema, "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json");
   for (const key of ["interface", "apps", "skills", "mcpServers", "author"]) assert.ok(!(key in plugin));
   const { interface: ui, review, publication } = plugin.extensions["com.openai"];

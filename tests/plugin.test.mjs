@@ -19,7 +19,7 @@ test("両クライアントは本番 MCP だけを指定し、認証情報を埋
     assert.equal(client.name, "taka");
     assert.equal(client.license, "MIT");
     assert.equal(client.repository, repository);
-    assert.equal(client.homepage, origin + "/?view=plugins#plugins");
+    assert.equal(client.homepage, origin + "/#plugins");
     assert.equal(client.hooks, undefined);
   }
   assert.equal(codex.interface.displayName, "TAKA");

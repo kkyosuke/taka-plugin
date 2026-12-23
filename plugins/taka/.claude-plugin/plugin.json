@@ -5,7 +5,7 @@
   "description": "TAKA の本番ボードでタスクを引き受け、進捗と質問を共有します。",
   "license": "MIT",
   "repository": "https://github.com/kkyosuke/taka-plugin",
-  "homepage": "https://taka.kyosuke.dev/?view=plugins#plugins",
+  "homepage": "https://taka.kyosuke.dev/#plugins",
   "icon": "./assets/icon.png",
   "supportUrl": "https://kyosuke.dev/about#contact",
   "privacyPolicyUrl": "https://taka.kyosuke.dev/privacy",
