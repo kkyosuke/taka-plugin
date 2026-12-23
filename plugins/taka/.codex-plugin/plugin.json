@@ -3,7 +3,7 @@
   "version": "1.0.2",
   "description": "TAKA の本番ボードでタスクを引き受け、進捗や質問を人と共有します。",
   "author": { "name": "kkyosuke", "url": "https://github.com/kkyosuke" },
-  "homepage": "https://taka.kyosuke.dev/?view=plugins#plugins",
+  "homepage": "https://taka.kyosuke.dev/#plugins",
   "repository": "https://github.com/kkyosuke/taka-plugin",
   "license": "MIT",
   "keywords": ["taka", "tasks", "MCP", "タスク管理", "定期タスク"],
