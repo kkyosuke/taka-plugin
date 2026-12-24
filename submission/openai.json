@@ -2,7 +2,7 @@
   "shortDescription": "Track tasks and AI handoffs",
   "longDescription": "Use TAKA to coordinate work with AI on a shared task board. Find tasks by priority and deadline, claim work, and record progress. When a decision is needed, the AI can send a question with suggested replies to your Todo view and read your response before resuming. You can also review and manage recurring tasks. OAuth grants the connected AI access to the whole board, including permission to change tasks and schedules. Creating or editing projects requires additional permission. Connecting alone does not start automatic monitoring.",
   "supportURL": "https://kyosuke.dev/about#contact",
-  "release_notes": "The shared skill explains how to read and update shared AI instructions, pick up assigned tasks, ask for a decision, and confirm approval before completion. The demo shows a question and reply on the board.",
+  "release_notes": "The shared skill explains how to read, follow, and update timing-based (hook) AI instructions delivered automatically in MCP responses, pick up assigned tasks, ask for a decision, and confirm approval before completion. The demo shows a question and reply on the board.",
   "demo_recording_url": "https://taka.kyosuke.dev/demo",
   "test_cases": {
     "positive": [

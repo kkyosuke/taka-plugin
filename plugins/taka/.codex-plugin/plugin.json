@@ -1,6 +1,6 @@
 {
   "name": "taka",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "TAKA の本番ボードでタスクを引き受け、進捗や質問を人と共有します。",
   "author": { "name": "kkyosuke", "url": "https://github.com/kkyosuke" },
   "homepage": "https://taka.kyosuke.dev/#plugins",

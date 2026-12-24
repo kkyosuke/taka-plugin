@@ -54,6 +54,10 @@ test("ボードの巡回、引き受け、確認、承認、AIへの指示を共
   const skill = read(plugin + "skills/taka/SKILL.md");
   assert.match(skill, /^---\nname: taka\n/);
   assert.ok(skill.includes(origin + "/mcp"));
+  assert.match(skill, /appliedInstructions/);
+  for (const hook of ["on_pick", "on_claim", "on_resume", "before_review", "on_intake", "on_complete"]) {
+    assert.match(skill, new RegExp("\\b" + hook + "\\b"));
+  }
   assert.match(skill, /get_instructions/);
   assert.match(skill, /agent_inbox\.instructions_version/);
   assert.match(skill, /update_instructions/);
