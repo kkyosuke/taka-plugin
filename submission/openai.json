@@ -2,7 +2,7 @@
   "shortDescription": "Track tasks and AI handoffs",
   "longDescription": "Use TAKA to coordinate work with AI on a shared task board. Find tasks by priority and deadline, claim work, and record progress. When a decision is needed, the AI can send a question with suggested replies to your Todo view and read your response before resuming. You can also review and manage recurring tasks. OAuth grants the connected AI access to the whole board, including permission to change tasks and schedules. Creating or editing projects requires additional permission. Connecting alone does not start automatic monitoring.",
   "supportURL": "https://kyosuke.dev/about#contact",
-  "release_notes": "The shared skill explains how to read, follow, and update timing-based (hook) AI instructions delivered automatically in MCP responses, pick up assigned tasks, ask for a decision, and confirm approval before completion. The demo shows a question and reply on the board.",
+  "release_notes": "The shared skill now guides single-call patrol via get_pending_actions (including immediate handoff and restart detection), safe-by-default claim_task (assigned_only=true), automatic review_required=true for question_type=review, and atomic direct completion after owner approval.",
   "demo_recording_url": "https://taka.kyosuke.dev/demo",
   "test_cases": {
     "positive": [
@@ -22,7 +22,7 @@
         "description": "「春の展示」は未着手で依存関係なし。ほかのAIの担当ではなく同名の依頼はない。",
         "prompt": "TAKAの「春の展示」を引き受け、案内文はメール用かポスター用か、返信候補付きで質問して。",
         "tools_triggered": "list_tasks, get_task, claim_task, report_progress",
-        "expected_behavior": "対象IDと担当を確認し、引き受け成功後に最新versionで status=waiting_for_input と2件の reply_options を記録。Todoに質問が届き、回答前に作業を進めない。"
+        "expected_behavior": "対象IDと担当を確認し、未割当なら明示依頼として assigned_only=false で引き受け（自分宛てなら既定のまま）、成功後に最新versionで status=waiting_for_input と2件の reply_options を記録。Todoに質問が届き、回答前に作業を進めない。"
       },
       {
         "description": "「会場案内」に未回答の質問「何時に開場しますか？」を用意。「会場地図」は回答済みでAIの再開待ち。",
