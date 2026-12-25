@@ -1,7 +1,7 @@
 {
   "name": "taka",
   "author": { "name": "kkyosuke" },
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "TAKA の本番ボードでタスクを引き受け、進捗と質問を共有します。",
   "license": "MIT",
   "repository": "https://github.com/kkyosuke/taka-plugin",
