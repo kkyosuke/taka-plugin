@@ -70,6 +70,9 @@ test("ボードの巡回、引き受け、確認、承認、AIへの指示を共
   assert.match(skill, /assigned_only: true/);
   assert.match(skill, /assigned_only: false/);
   assert.match(skill, /question_type: "review".*review_required: true/);
+  assert.match(skill, /修正依頼後の再確認でも.*report\.links/);
+  assert.match(skill, /成果確認の再依頼で `links` を省略すると.*引き継/);
+  assert.match(skill, /links: \[\]/);
   assert.match(skill, /reviewDecision: "approve"/);
   assert.match(skill, /個別の仕事/);
   assert.match(skill, /waiting_for_input/);
