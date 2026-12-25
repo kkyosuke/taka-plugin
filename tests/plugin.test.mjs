@@ -64,7 +64,13 @@ test("ボードの巡回、引き受け、確認、承認、AIへの指示を共
   assert.match(skill, /list_instruction_history/);
   assert.match(skill, /権限・担当・承認の条件を変更しない/);
   assert.match(skill, /ボードの巡回/);
+  assert.match(skill, /get_pending_actions/);
+  assert.match(skill, /\bhandoff\b/);
+  assert.match(skill, /\brestarted\b/);
   assert.match(skill, /assigned_only: true/);
+  assert.match(skill, /assigned_only: false/);
+  assert.match(skill, /question_type: "review".*review_required: true/);
+  assert.match(skill, /reviewDecision: "approve"/);
   assert.match(skill, /個別の仕事/);
   assert.match(skill, /waiting_for_input/);
   assert.match(skill, /明示的な承認.*complete_task/);
