@@ -74,6 +74,18 @@ test("ボードの巡回、引き受け、確認、承認、AIへの指示を共
   assert.match(skill, /成果確認の再依頼で `links` を省略すると.*引き継/);
   assert.match(skill, /links: \[\]/);
   assert.match(skill, /reviewDecision: "approve"/);
+  assert.match(skill, /update_instructions_batch/);
+  assert.match(skill, /共有プロジェクトの扱い/);
+  assert.match(skill, /list_projects.*shared: true.*role/);
+  assert.match(skill, /`viewer`（閲覧者）/);
+  assert.match(skill, /`editor`（編集者）/);
+  assert.match(skill, /`admin`（管理者）/);
+  assert.match(skill, /manageInstructions/);
+  assert.match(skill, /manageProjects/);
+  assert.match(skill, /hasPrivateBlocker/);
+  assert.match(skill, /プロジェクト所有者のボード全体ルールは参照されず/);
+  assert.match(skill, /人担当（所有者または共有メンバー個人宛て）/);
+  assert.match(skill, /権限が失効した場合は/);
   assert.match(skill, /個別の仕事/);
   assert.match(skill, /waiting_for_input/);
   assert.match(skill, /明示的な承認.*complete_task/);
