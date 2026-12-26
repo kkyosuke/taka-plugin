@@ -89,6 +89,13 @@ test("ボードの巡回、引き受け、確認、承認、AIへの指示を共
   assert.match(skill, /workflow\.step_starts/);
   assert.match(skill, /day_offset.*0〜30/);
   assert.match(skill, /`steps` と `step_agent_ids`\)を変えずに `step_starts`|`steps` と `step_agent_ids`）を変えずに `step_starts`/);
+  assert.match(skill, /create_task` \/ `update_task` に `workflow`/);
+  assert.match(skill, /親タスクの着手日（日本時間）を基準/);
+  assert.match(skill, /`workflow` の編集・解除（`null`）は未着手のみ/);
+  assert.match(skill, /assignScheduleSteps/);
+  assert.match(skill, /stepAgentCandidates/);
+  assert.match(skill, /runWorkflow/);
+  assert.match(skill, /flowStep/);
   assert.match(skill, /stepStartAt/);
   assert.match(skill, /個別の仕事/);
   assert.match(skill, /waiting_for_input/);
