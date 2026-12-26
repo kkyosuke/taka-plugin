@@ -86,6 +86,10 @@ test("ボードの巡回、引き受け、確認、承認、AIへの指示を共
   assert.match(skill, /プロジェクト所有者のボード全体ルールは参照されず/);
   assert.match(skill, /人担当（所有者または共有メンバー個人宛て）/);
   assert.match(skill, /権限が失効した場合は/);
+  assert.match(skill, /workflow\.step_starts/);
+  assert.match(skill, /day_offset.*0〜30/);
+  assert.match(skill, /`steps` と `step_agent_ids`\)を変えずに `step_starts`|`steps` と `step_agent_ids`）を変えずに `step_starts`/);
+  assert.match(skill, /stepStartAt/);
   assert.match(skill, /個別の仕事/);
   assert.match(skill, /waiting_for_input/);
   assert.match(skill, /明示的な承認.*complete_task/);
