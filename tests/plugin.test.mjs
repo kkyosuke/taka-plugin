@@ -90,6 +90,9 @@ test("ボードの巡回、引き受け、確認、承認、AIへの指示を共
   assert.match(skill, /day_offset.*0〜30/);
   assert.equal((skill.match(/`hour` と `minute` はセットで指定し両方省略時は `00:00`/g) ?? []).length, 2);
   assert.match(skill, /`steps` と `step_agent_ids`\)を変えずに `step_starts`|`steps` と `step_agent_ids`）を変えずに `step_starts`/);
+  assert.match(skill, /create_task` \/ `update_task` に `start_at`/);
+  assert.match(skill, /期限日 `due_on` 以前/);
+  assert.match(skill, /startAt/);
   assert.match(skill, /create_task` \/ `update_task` に `workflow`/);
   assert.match(skill, /親タスクの着手日（日本時間）を基準/);
   assert.match(skill, /`workflow` の編集・解除（`null`）は未着手のみ/);
