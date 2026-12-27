@@ -88,6 +88,7 @@ test("ボードの巡回、引き受け、確認、承認、AIへの指示を共
   assert.match(skill, /権限が失効した場合は/);
   assert.match(skill, /workflow\.step_starts/);
   assert.match(skill, /day_offset.*0〜30/);
+  assert.equal((skill.match(/`hour` と `minute` はセットで指定し両方省略時は `00:00`/g) ?? []).length, 2);
   assert.match(skill, /`steps` と `step_agent_ids`\)を変えずに `step_starts`|`steps` と `step_agent_ids`）を変えずに `step_starts`/);
   assert.match(skill, /create_task` \/ `update_task` に `workflow`/);
   assert.match(skill, /親タスクの着手日（日本時間）を基準/);
@@ -100,6 +101,11 @@ test("ボードの巡回、引き受け、確認、承認、AIへの指示を共
   assert.match(skill, /個別の仕事/);
   assert.match(skill, /waiting_for_input/);
   assert.match(skill, /明示的な承認.*complete_task/);
+
+  const gitleaks = read(".gitleaks.toml");
+  for (const key of ["TAKA_RELEASE_IDENTITY", "AI_GATEWAY_TOKEN", "TAKA_GITHUB_CLIENT_SECRET"]) {
+    assert.match(gitleaks, new RegExp("\\b" + key + "\\b"), key);
+  }
 });
 
 test("Codex と Claude Code は同じ taka@taka と配布パスを使う", () => {
