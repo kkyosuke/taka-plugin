@@ -101,6 +101,26 @@ test("ボードの巡回、引き受け、確認、承認、AIへの指示を共
   assert.match(skill, /runWorkflow/);
   assert.match(skill, /flowStep/);
   assert.match(skill, /stepStartAt/);
+  assert.match(skill, /workflow\.stages/);
+  assert.match(skill, /merge.*all/);
+  assert.match(skill, /flowStage/);
+  assert.match(skill, /flowLane/);
+  for (const prompt of ["taka_patrol", "taka_morning_brief", "taka_triage_intake", "taka_review_ready"]) {
+    assert.match(skill, new RegExp("\\b" + prompt + "\\b"));
+  }
+  for (const uri of [
+    "taka://instructions/active",
+    "taka://pending-actions",
+    "taka://projects",
+    "taka://schedules/active",
+    "taka://tasks/\\{task_id\\}",
+  ]) {
+    assert.match(skill, new RegExp(uri));
+  }
+  assert.match(skill, /Markdown.*\.md.*CSV.*\.csv.*テキスト.*\.txt.*PDF.*\.pdf/);
+  assert.match(skill, /PDF は最大 5 MB/);
+  assert.doesNotMatch(skill, /\.diff\b|text\/x-diff/);
+  assert.match(skill, /チームメモ.*AI／MCP から完全に隔離/);
   assert.match(skill, /個別の仕事/);
   assert.match(skill, /waiting_for_input/);
   assert.match(skill, /明示的な承認.*complete_task/);
